@@ -7,6 +7,9 @@ import { stockMaster, writeStockMaster, writeStockSettings } from './ownerStock'
 
 type Editor = { table: 'so_categories'; row?: Category } | { table: 'so_items'; row?: MasterItem }
 
+const standardUnits = ['pcs', 'bal', 'pack', 'botol', 'roll', 'ranting', 'kardus', 'kg', 'liter']
+const unitLabels = new Map([['bal', 'Bal'], ['pack', 'Pack']])
+
 export default function StockMaster() {
   const [data, setData] = useState<Awaited<ReturnType<typeof stockMaster>>>()
   const [revision, setRevision] = useState(0)
@@ -59,7 +62,7 @@ export default function StockMaster() {
           </div>
         </details>)}
       </section>
-      {editor && <MasterDialog editor={editor} categories={data.categories} onClose={() => setEditor(undefined)}
+      {editor && <MasterDialog editor={editor} categories={data.categories} items={data.items} onClose={() => setEditor(undefined)}
         onSaved={text => { setEditor(undefined); setMessage(text); reload() }} />}
     </>}
   </div>
@@ -104,8 +107,8 @@ function SettingsForm({ settings, onSaved }: { settings: StockSettings; onSaved:
   </form>
 }
 
-function MasterDialog({ editor, categories, onClose, onSaved }: {
-  editor: Editor; categories: Category[]; onClose: () => void; onSaved: (message: string) => void
+function MasterDialog({ editor, categories, items, onClose, onSaved }: {
+  editor: Editor; categories: Category[]; items: MasterItem[]; onClose: () => void; onSaved: (message: string) => void
 }) {
   const item = editor.table === 'so_items' ? editor.row : undefined
   const editingItem = editor.table === 'so_items'
@@ -114,8 +117,12 @@ function MasterDialog({ editor, categories, onClose, onSaved }: {
   const [order, setOrder] = useState(editor.row?.sort_order ?? 0)
   const [active, setActive] = useState(editor.row?.is_active ?? true)
   const [category, setCategory] = useState(item?.category_id ?? categories[0]?.id ?? '')
-  const [unit, setUnit] = useState(item?.unit_label ?? 'pcs')
-  const [combined, setCombined] = useState(item?.unit_type === 'combined')
+  const units = [...new Set([...standardUnits, ...items.filter(row => row.unit_type === 'single').map(row => row.unit_label)])]
+  const [unitChoice, setUnitChoice] = useState(item?.unit_type === 'combined' ? 'combined' : 'unit:' + (item?.unit_label ?? 'pcs'))
+  const [customUnit, setCustomUnit] = useState('')
+  const combined = unitChoice === 'combined'
+  const unit = combined ? 'kardus + pcs' : unitChoice === 'custom' ? customUnit.trim() : unitChoice.slice(5)
+  const unitChanged = item && (item.unit_type !== (combined ? 'combined' : 'single') || item.unit_label !== unit)
   const [deleting, setDeleting] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -124,7 +131,7 @@ function MasterDialog({ editor, categories, onClose, onSaved }: {
 
   async function save(remove = false) {
     if (lock.current) return
-    if (!remove && (!name.trim() || (editingItem && !combined && !unit.trim()) || !Number.isInteger(order))) {
+    if (!remove && (!name.trim() || (editingItem && (!unit || unit.length > 40)) || !Number.isInteger(order))) {
       setError('Periksa nama, satuan, dan urutan.')
       return
     }
@@ -135,7 +142,7 @@ function MasterDialog({ editor, categories, onClose, onSaved }: {
       const base = { name: name.trim(), sort_order: order, is_active: active }
       const fields = editingItem ? {
         ...base, category_id: category, unit_type: combined ? 'combined' as const : 'single' as const,
-        unit_label: combined ? 'kardus + pcs' : unit.trim(),
+        unit_label: unit,
       } : base
       await writeStockMaster(editor.table, id, !editor.row, remove ? undefined : fields)
       onSaved((editingItem ? 'Barang' : 'Kategori') + (remove ? ' dihapus.' : ' tersimpan.'))
@@ -163,11 +170,14 @@ function MasterDialog({ editor, categories, onClose, onSaved }: {
             <label className="field">Kategori<select required value={category} onChange={e => setCategory(e.target.value)}>
               {categories.map(row => <option key={row.id} value={row.id}>{row.name}{row.is_active ? '' : ' (nonaktif)'}</option>)}
             </select></label>
-            <label className="field">Jenis satuan<select value={combined ? 'combined' : 'single'} onChange={e => setCombined(e.target.value === 'combined')}>
-              <option value="single">Satuan tunggal</option><option value="combined">Kardus + pcs</option>
+            <label className="field">Jenis satuan<select value={unitChoice} onChange={e => setUnitChoice(e.target.value)}>
+              {units.map(label => <option key={label} value={'unit:' + label}>{unitLabels.get(label) ?? label}</option>)}
+              <option value="combined">Kardus + pcs</option>
+              <option value="custom">Tambah satuan sendiri…</option>
             </select></label>
-            {!combined && <label className="field">Satuan<input required maxLength={40} placeholder="pcs, botol, roll, ball, atau ranting"
-              value={unit} onChange={e => setUnit(e.target.value)} /></label>}
+            {unitChoice === 'custom' && <label className="field">Nama satuan<input required maxLength={40} placeholder="Misalnya krat atau dus kecil"
+              value={customUnit} onChange={e => setCustomUnit(e.target.value)} /></label>}
+            {unitChanged && <p className="muted">Jika barang ini sudah memiliki SOH, tetapkan ulang stoknya dengan satuan baru. Laporan yang sudah tersimpan tetap memakai satuan sebelumnya.</p>}
           </>}
           <label className="field">Urutan tampil<input type="number" required min={-1000000} max={1000000} value={Number.isNaN(order) ? '' : order}
             onChange={e => setOrder(e.target.valueAsNumber)} /></label>

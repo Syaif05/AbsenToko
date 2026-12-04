@@ -16,6 +16,9 @@ import { attendanceEmployees, attendanceStores, selectEmployee, demoMode, endAcc
   saveAccount, savedAccountKey, SessionEnded } from '../features/attendance/api'
 import type { Account } from '../features/attendance/api'
 import { IssueLauncher } from '../features/issues/IssueLauncher'
+import { LoginHero } from '../features/loginAppearance/LoginHero'
+import { loadLoginAppearance } from '../features/loginAppearance/api'
+import { defaultLoginAppearance } from '../features/loginAppearance/model'
 
 const EvidenceForm = lazy(() => import('../features/attendance/EvidenceForm').then(module => ({ default: module.EvidenceForm })))
 
@@ -35,6 +38,7 @@ export default function AttendancePage() {
   const [verifying, setVerifying] = useState(false)
   const [error, setError] = useState('')
   const [account, setAccount] = useState(readSavedAccount)
+  const [loginAppearance, setLoginAppearance] = useState(defaultLoginAppearance)
   const [status, setStatus] = useState<Status | null>(null)
   const [remember, setRemember] = useState(false)
   const [accountNotice, setAccountNotice] = useState('')
@@ -50,6 +54,15 @@ export default function AttendancePage() {
   const stage = action ? 'capture' : confirmation ? 'confirmation' : account ? 'status' : 'selection'
   const focusCaptureHeading = useCallback((element: HTMLHeadingElement | null) => { element?.focus() }, [])
   const previousStage = useRef(stage)
+
+  useEffect(() => {
+    if (account || !online) return
+    const controller = new AbortController()
+    void loadLoginAppearance(AbortSignal.any([controller.signal, AbortSignal.timeout(8_000)])).then(appearance => {
+      if (!controller.signal.aborted) setLoginAppearance(appearance)
+    }).catch(() => {})
+    return () => controller.abort()
+  }, [account, online])
 
   useEffect(() => {
     if (account || !online) return
@@ -211,12 +224,13 @@ export default function AttendancePage() {
           <Link className="button header-link" to="/owner/login">Masuk Owner</Link>
         </div>
       </Header>
-      <main className={'tea-shell' + (stage === 'capture' ? ' tea-shell-capture' : account ? ' tea-shell-account' : '')}>
-        <TeaHero>
+      <main className={'tea-shell' + (stage === 'capture' ? ' tea-shell-capture' : account ? ' tea-shell-account' :
+        ' tea-shell-login login-theme-' + loginAppearance.theme)}>
+        {account ? <TeaHero>
           <p className="tea-eyebrow"><span aria-hidden="true" />Teh Idaman · Tim Kedai</p>
-          <h1 ref={pageHeading} tabIndex={-1}>{account ? 'Selamat bekerja!' : 'Mulai hari dengan semangat.'}</h1>
+          <h1 ref={pageHeading} tabIndex={-1}>Selamat bekerja!</h1>
           <p className="tea-date">{displayDate(todayWib())} · WIB</p>
-        </TeaHero>
+        </TeaHero> : <LoginHero appearance={loginAppearance} headingRef={pageHeading} />}
         <div className="tea-workspace">
           {!online && <Notice tone="warning">Koneksi internet diperlukan untuk mengirim absensi.</Notice>}
           {action && session ? (

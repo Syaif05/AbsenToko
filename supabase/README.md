@@ -257,3 +257,15 @@ membersihkan unggahan laporan yang belum selesai lebih dari 24 jam.
 Verifikasi produksi 26 November 2026: migrasi `website_issue_reports` dan Edge Function
 `issue-reports` telah diterapkan. Push frontend ke GitHub tidak otomatis menerapkan
 migrasi atau Edge Function Supabase; keduanya harus diterapkan sebelum fitur digunakan.
+
+## Tampilan login karyawan
+
+Terapkan migrasi `20261204000000_employee_login_appearance.sql` sebelum merilis
+frontend. Di **Pengaturan → Tampilan login karyawan**, Owner bisa mengunggah foto
+banner, memilih ukuran dan cara gambar ditampilkan, serta mengubah tema, dekorasi,
+judul dan tampilan tanggal WIB. Gunakan **Simpan tampilan** untuk menerbitkan perubahan.
+Pilihan **Kembalikan ke bawaan** juga perlu disimpan. Edge Function absensi tidak
+perlu dipasang ulang untuk pembaruan ini.
+
+Bucket `employee-login-banners` hanya untuk aset login yang boleh diakses publik.
+Gunakan bucket privat yang sudah tersedia untuk foto dan lampiran operasional.

@@ -1,0 +1,86 @@
+.login-theme-ocean {
+  --login-hero-bg: #133544;
+  --login-hero-accent: #235b70;
+  --login-highlight: #c0effa;
+  --green: #20586c;
+  --green-dark: #16404e;
+  --mint: #deeff4;
+}
+.login-theme-amber {
+  --login-hero-bg: #442918;
+  --login-hero-accent: #804d26;
+  --login-highlight: #ffde9c;
+  --green: #8a451e;
+  --green-dark: #633013;
+  --mint: #f9e9d9;
+}
+.login-theme-plum {
+  --login-hero-bg: #372442;
+  --login-hero-accent: #664575;
+  --login-highlight: #f1d7ff;
+  --green: #69407a;
+  --green-dark: #4d2e5b;
+  --mint: #f0e3f6;
+}
+.tea-hero.login-hero {
+  background: radial-gradient(ellipse at 100% 60%, var(--login-hero-accent, #2a644c), transparent 68%),
+    var(--login-hero-bg, #163c2f);
+}
+.login-hero .tea-eyebrow { color: var(--login-highlight, var(--lime)); }
+.login-hero .tea-date { color: #f0eee7; }
+.login-hero :is(h1, h3) { text-wrap: balance; }
+.login-hero h3 {
+  font-size: clamp(1.8rem, 4vw, 2.85rem);
+  font-weight: 820;
+  letter-spacing: -.045em;
+  line-height: 1.03;
+}
+.login-hero:not(.login-decor-tea) .tea-hero-copy,
+.login-hero.login-hero-photo .tea-hero-copy { width: 100%; }
+.login-decor-dots::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 35%;
+  content: '';
+  background: radial-gradient(circle, rgb(255 255 255 / 14%) 1px, transparent 1.5px) 0 0 / 16px 16px;
+  mask-image: linear-gradient(to right, transparent, #000);
+  pointer-events: none;
+}
+.tea-hero.login-hero-photo {
+  display: grid;
+  align-content: center;
+  gap: 1rem;
+}
+.login-banner {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border-radius: .9rem;
+  background: rgb(0 0 0 / 16%);
+}
+.login-banner-small { height: clamp(6rem, 14vw, 9rem); }
+.login-banner-medium { height: clamp(9rem, 21vw, 14rem); }
+.login-banner-large { height: clamp(12rem, 28vw, 20rem); }
+.login-banner-contain { object-fit: contain; }
+.login-banner-cover { object-fit: cover; }
+
+.login-settings-layout, .login-settings-pair { display: grid; gap: .9rem; min-width: 0; }
+.login-settings-layout { gap: 1.35rem; align-items: start; }
+.login-settings fieldset { margin: 0; padding: 0; border: 0; }
+.login-settings-preview { padding: .85rem; border: 1px solid var(--border); border-radius: 1.1rem; }
+.login-settings-preview .tea-hero { border-radius: .85rem; }
+.login-image-controls { padding-top: .85rem; border-top: 1px solid var(--border); }
+.login-image-controls input::file-selector-button { margin-inline-end: .5rem; font: inherit; font-weight: 650; }
+.login-image-remove { justify-self: start; }
+.login-settings-actions { display: flex; flex-wrap: wrap; gap: .55rem; }
+
+@media (min-width: 500px) {
+  .login-settings-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 780px) {
+  .tea-shell-login > .tea-hero.login-hero-photo,
+  .tea-shell-login > .tea-hero:not(.login-decor-tea) { min-height: 0; align-self: center; }
+}
+@media (min-width: 1050px) {
+  .login-settings-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

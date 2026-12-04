@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Dialog } from '../components/ui/Dialog'
 import { Loading, Notice, errorMessage } from '../components/ui/shared'
 import { loadBrand, resetAttendance, saveBrand } from '../features/owner/api'
+import { OwnerLoginAppearance } from '../features/loginAppearance/OwnerLoginAppearance'
 
 export default function OwnerSettingsPage() {
   const [name, setName] = useState<string>()
@@ -52,7 +53,7 @@ export default function OwnerSettingsPage() {
   }, [retry])
   return (
     <>
-      <main className="narrow-shell stack">
+      <main className="dashboard-shell stack">
         <section className="panel stack">
           <h1>Pengaturan</h1>
           {error && (
@@ -118,6 +119,7 @@ export default function OwnerSettingsPage() {
             </form>
           )}
         </section>
+        <OwnerLoginAppearance />
         <section className="panel stack" aria-labelledby="attendance-reset-heading">
           <h2 id="attendance-reset-heading">Reset data absensi</h2>
           <p className="muted">
